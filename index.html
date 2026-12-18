@@ -53,7 +53,7 @@ body[data-theme=dark] .tiles svg{color:#ff9da7}
 .casePair>div:first-child{color:#943b12}
 .demand details[open]>summary:before{content:"− "}
 .demand summary{padding:7px 0}
-</style></head><body><header><div class="storeline"><select id="storepick" aria-label="Active store"></select><small>v8.1.0</small></div><div id="livetotals" hidden></div></header><main><nav><button onclick="tab('write')">Write Order</button><button onclick="tab('count')">Count</button><button onclick="tab('office')">Office</button><details id="moremenu" hidden><summary>Office</summary><details id="storemanage"><summary>Stores</summary><button id="addstore">+ Add store</button><button id="renamestore">Rename</button></details></details></nav><section id="controls"><div id="datebar"><button id="prev" aria-label="Previous day">❮</button><label><strong id="daylabel"></strong><input type="date" id="date"></label><button id="next" aria-label="Next day">❯</button></div><small id="reportlabel"></small><div id="searchdock"><input id="search" type="text" enterkeyhint="search" autocomplete="off" aria-label="Search SAP or product name" placeholder="Search SAP or product name"><div id="suggestions" hidden></div></div><div id="delivery-search-results" hidden></div><select id="categorypick" aria-label="Product category"></select><select id="productpick" aria-label="Select product"></select></section><div id="view"></div></main><script>
+</style></head><body><header><div class="storeline"><select id="storepick" aria-label="Active store"></select><small>v8.2.0</small></div><div id="livetotals" hidden></div></header><main><nav><button onclick="tab('write')">Write Order</button><button onclick="tab('count')">Count</button><button onclick="tab('office')">Office</button><details id="moremenu" hidden><summary>Office</summary><details id="storemanage"><summary>Stores</summary><button id="addstore">+ Add store</button><button id="renamestore">Rename</button></details></details></nav><section id="controls"><div id="datebar"><button id="prev" aria-label="Previous day">❮</button><label><strong id="daylabel"></strong><input type="date" id="date"></label><button id="next" aria-label="Next day">❯</button></div><small id="reportlabel"></small><div id="searchdock"><input id="search" type="text" enterkeyhint="search" autocomplete="off" aria-label="Search SAP or product name" placeholder="Search SAP or product name"><div id="suggestions" hidden></div></div><div id="delivery-search-results" hidden></div><select id="categorypick" aria-label="Product category"></select><select id="productpick" aria-label="Select product"></select></section><div id="view"></div></main><script>
 const basePrice={"28934": [247, 15], "32693": [215, 12], "24521": [238, 8], "32694": [215, 12], "30958": [371, 6], "28937": [272, 12], "33054": [216, 16], "34003": [290, 9], "25924": [202, 10], "32820": [428, 10], "28938": [448, 8], "38460": [255, 10], "32961": [279, 8], "31041": [371, 6], "32683": [190, 12], "52602": [142, 9], "38044": [216, 16], "51538": [255, 10], "4336": [250, 18], "38658": [173, 16], "32579": [324, 10], "52084": [359, 16], "51531": [255, 10], "52031": [359, 16], "27875": [332, 6], "7752": [305, 16], "25681": [389, 15], "54574": [228, 10], "9191": [242, 20], "54411": [175, 20], "54575": [225, 10], "38381": [627, 5], "54578": [125, 24], "53202": [259, 10], "34732": [85, 11], "22339": [196, 15], "35346": [389, 15], "52512": [409, 15], "34117": [180, 24], "22882": [255, 20], "22351": [196, 15], "54993": [171, 12], "54573": [119, 20], "54523": [208, 20], "3740": [237, 10], "38259": [265, 16], "52492": [284, 16], "54791": [259, 8], "54683": [389, 15], "54511": [218, 16], "53485": [195, 24], "53407": [171, 9], "37983": [421, 15], "25689": [266, 24], "53055": [119, 15], "52531": [171, 9], "38743": [173, 19], "51694": [291, 16], "3661": [315, 12], "51472": [284, 16], "52972": [351, 10], "53364": [171, 9]},replacements={"51468": "53364", "51474": "53407", "54600": "54971", "38311": "37983", "44363": "54998"};
 Object.assign(basePrice,{'23902':[299,12],'53153':[409,null],'54971':[259,8],'54998':[421,15]});
 for(let [old,next] of Object.entries(replacements))basePrice[old]=basePrice[next];
@@ -122,7 +122,7 @@ const master=[{"code": "3740", "name": "Mission Casera", "size": 10, "allocation
  let chip=db.products.find(p=>p.code==='54993');
  if(chip&&+chip.size===8)chip.size=12;
  db.priceMigration78=true
-}for(let p of db.products)p.categories=(p.categories||[]).filter(c=>c!=='Quick List')}migrate();const storeKey=key+':stores';let registry;try{registry=JSON.parse(localStorage.getItem(storeKey))}catch(e){}if(!registry||!Array.isArray(registry.stores)||!registry.stores.length)registry={active:'original',stores:[{id:'original',name:'King Soopers — Store 1',data:db}]};let activeStore=registry.stores.find(x=>x.id===registry.active)||registry.stores[0];db=activeStore.data;migrate();const categories=["Mains","Healthy","Chips/Tostada","Stupid Shit"];let categoryFilter="all";let mode='write', productFilter='all', productSort='sap', unfinished=false;const $=id=>document.getElementById(id);function save(){try{activeStore.data=db;registry.active=activeStore.id;localStorage.setItem(storeKey,JSON.stringify(registry))}catch(e){alert('Storage failed. Export a backup.')}}function storeMenu(){let p=$('storepick');p.replaceChildren();for(let st of registry.stores){let o=el('option',st.name,p);o.value=st.id}p.value=activeStore.id}function switchStore(st){typingSearch=false;selectedSAP=null;save();activeStore=st;db=st.data;migrate();categoryFilter='all';productFilter='all';unfinished=false;$('search').value='';$('productpick').value='';save();storeMenu();render()}$('storepick').onchange=()=>switchStore(registry.stores.find(st=>st.id===$('storepick').value));$('addstore').onclick=()=>{let name=prompt('New store name or number:');if(!name||!name.trim())return;let copy=confirm('Copy current store product catalog? OK = copy products and settings only. Cancel = use original starter catalog. No sales will be copied.');let st={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),name:name.trim(),data:{version:2,sales:{},products:JSON.parse(JSON.stringify(copy?db.products.filter(p=>!p.archived):master))}};registry.stores.push(st);switchStore(st)};$('renamestore').onclick=()=>{let n=prompt('Store name:',activeStore.name);if(n&&n.trim()){activeStore.name=n.trim();save();storeMenu()}};function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}function shift(s,n){let d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}function reportDefault(){let now=iso(new Date()),day=new Date(now+'T12:00:00').getDay();return shift(now,-((day+3)%7)-14)}let salesDate=reportDefault(),orderDate=iso(new Date()),deliveryDate=iso(new Date());$('date').value=salesDate;$('date').onchange=render;$('prev').onclick=()=>{$('date').value=shift($('date').value,-1);render()};$('next').onclick=()=>{$('date').value=shift($('date').value,1);render()};let selectedSAP=null,typingSearch=false;function searchMatches(p){let q=$('search').value.trim().toLowerCase();return selectedSAP&&$('search').value===selectedSAP?p.code===selectedSAP:(p.code+' '+p.name).toLowerCase().includes(q)}function suggestions(){let host=$('suggestions');host.replaceChildren();let q=$('search').value.trim().toLowerCase();host.hidden=!typingSearch||!q||['import','backup','settings'].includes(mode);if(host.hidden)return;let rows=db.products.filter(p=>searchMatches(p)&&(mode==='products'?productFilter==='archived'?p.archived:!p.archived:mode==='history'||!p.archived));rows.sort((a,b)=>Number(b.code===q||b.name.toLowerCase()===q)-Number(a.code===q||a.name.toLowerCase()===q)||Number(b.code.startsWith(q)||b.name.toLowerCase().startsWith(q))-Number(a.code.startsWith(q)||a.name.toLowerCase().startsWith(q))||a.code.localeCompare(b.code,undefined,{numeric:true}));if(!rows.length)el('small','No matching products',host);for(let p of rows){let b=el('button',p.code+'  '+p.name,host);b.type='button';b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{selectedSAP=p.code;typingSearch=false;$('search').value=p.code;categoryFilter='all';$('search').blur();render();if(mode==='products')openDetail(p);else if(mode==='delivery')$('delivery-search-results').scrollIntoView({block:'nearest'})}}} $('search').oninput=()=>{selectedSAP=null;typingSearch=!!$('search').value.trim();$('productpick').value='';render();fitSearch()};let searchFrame=0;function fitSearch(){cancelAnimationFrame(searchFrame);searchFrame=requestAnimationFrame(()=>{let dock=$('searchdock'),host=$('suggestions');if(!dock.classList.contains('searching')||document.activeElement!==$('search'))return;let vv=window.visualViewport,top=vv?.offsetTop||0,height=vv?.height||window.innerHeight,bottom=top+height-12;let input=$('search').getBoundingClientRect();let max=Math.max(44,Math.min(210,height-input.height-36));dock.style.setProperty('--search-space',max+'px');let desired=host.hidden?0:Math.min(host.scrollHeight,max);let edge=host.hidden?input.bottom:host.getBoundingClientRect().top+desired;let delta=Math.max(0,edge-bottom);if(delta>1)window.scrollBy(0,Math.ceil(Math.min(delta,Math.max(0,input.top-top-8))));});}function closeSearch(){ $('searchdock').classList.remove('searching'); }$('search').onfocus=()=>{ $('searchdock').classList.add('searching');fitSearch();$('search').select();if($('search').value.trim()){selectedSAP=null;typingSearch=true;render()}};$('search').onblur=()=>{closeSearch();if(typingSearch){typingSearch=false;render()}};window.visualViewport?.addEventListener('resize',fitSearch);window.visualViewport?.addEventListener('scroll',fitSearch);$('search').onkeydown=e=>{if(e.key==='Enter'){let b=$('suggestions').querySelector('button');if(! $('suggestions').hidden&&b){e.preventDefault();b.click()}}else if(e.key==='Escape'){typingSearch=false;render();$('search').blur()}};$('productpick').onchange=render;$('categorypick').onchange=()=>{categoryFilter=$('categorypick').value;$('productpick').value='';render()};function tab(t){if(document.activeElement instanceof HTMLElement)document.activeElement.blur();$('moremenu').open=false;$('storemanage').open=false;closeSearch();if(mode==='delivery')deliveryDate=$('date').value;else if(mode==='order')orderDate=$('date').value;else if(mode==='sales'||mode==='bulk'||mode==='import')salesDate=$('date').value;typingSearch=false;selectedSAP=null;mode=t;if(['count','current','combined'].includes(t))$('search').value='';$('date').value=t==='delivery'?deliveryDate:t==='loss'?iso(new Date()):t==='order'?orderDate:salesDate;$('productpick').value='';render();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}function el(tag,text,parent){let e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e}function field(parent,value,type,placeholder,fn){let e=el('input',undefined,parent);e.type=type;e.value=value??'';e.placeholder=placeholder;if(type==='number'){e.min=0;e.step=1;e.inputMode='numeric'}e.onchange=()=>fn(e.value);return e}function codesFor(c){return [c,...(db.sapLinks?.[c]||[])]}
+}for(let p of db.products)p.categories=(p.categories||[]).filter(c=>c!=='Quick List')}migrate();const storeKey=key+':stores';let registry;try{registry=JSON.parse(localStorage.getItem(storeKey))}catch(e){}if(!registry||!Array.isArray(registry.stores)||!registry.stores.length)registry={active:'original',stores:[{id:'original',name:'King Soopers — Store 1',data:db}]};let activeStore=registry.stores.find(x=>x.id===registry.active)||registry.stores[0];db=activeStore.data;migrate();const categories=["Mains","Healthy","Chips/Tostada","Stupid Shit"];let categoryFilter="all";let mode='write', productFilter='all', productSort='sap', unfinished=false;const $=id=>document.getElementById(id);function save(){learnedCache=null;try{activeStore.data=db;registry.active=activeStore.id;localStorage.setItem(storeKey,JSON.stringify(registry))}catch(e){alert('Storage failed. Export a backup.')}}function storeMenu(){let p=$('storepick');p.replaceChildren();for(let st of registry.stores){let o=el('option',st.name,p);o.value=st.id}p.value=activeStore.id}function switchStore(st){typingSearch=false;selectedSAP=null;save();activeStore=st;db=st.data;migrate();categoryFilter='all';productFilter='all';unfinished=false;$('search').value='';$('productpick').value='';save();storeMenu();render()}$('storepick').onchange=()=>switchStore(registry.stores.find(st=>st.id===$('storepick').value));$('addstore').onclick=()=>{let name=prompt('New store name or number:');if(!name||!name.trim())return;let copy=confirm('Copy current store product catalog? OK = copy products and settings only. Cancel = use original starter catalog. No sales will be copied.');let st={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),name:name.trim(),data:{version:2,sales:{},products:JSON.parse(JSON.stringify(copy?db.products.filter(p=>!p.archived):master))}};registry.stores.push(st);switchStore(st)};$('renamestore').onclick=()=>{let n=prompt('Store name:',activeStore.name);if(n&&n.trim()){activeStore.name=n.trim();save();storeMenu()}};function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}function shift(s,n){let d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}function reportDefault(){let now=iso(new Date()),day=new Date(now+'T12:00:00').getDay();return shift(now,-((day+3)%7)-14)}let salesDate=reportDefault(),orderDate=iso(new Date()),deliveryDate=iso(new Date());$('date').value=salesDate;$('date').onchange=render;$('prev').onclick=()=>{$('date').value=shift($('date').value,-1);render()};$('next').onclick=()=>{$('date').value=shift($('date').value,1);render()};let selectedSAP=null,typingSearch=false;function searchMatches(p){let q=$('search').value.trim().toLowerCase();return selectedSAP&&$('search').value===selectedSAP?p.code===selectedSAP:(p.code+' '+p.name).toLowerCase().includes(q)}function suggestions(){let host=$('suggestions');host.replaceChildren();let q=$('search').value.trim().toLowerCase();host.hidden=!typingSearch||!q||['import','backup','settings'].includes(mode);if(host.hidden)return;let rows=db.products.filter(p=>searchMatches(p)&&(mode==='products'?productFilter==='archived'?p.archived:!p.archived:mode==='history'||!p.archived));rows.sort((a,b)=>Number(b.code===q||b.name.toLowerCase()===q)-Number(a.code===q||a.name.toLowerCase()===q)||Number(b.code.startsWith(q)||b.name.toLowerCase().startsWith(q))-Number(a.code.startsWith(q)||a.name.toLowerCase().startsWith(q))||a.code.localeCompare(b.code,undefined,{numeric:true}));if(!rows.length)el('small','No matching products',host);for(let p of rows){let b=el('button',p.code+'  '+p.name,host);b.type='button';b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{selectedSAP=p.code;typingSearch=false;$('search').value=p.code;categoryFilter='all';$('search').blur();render();if(mode==='products')openDetail(p);else if(mode==='delivery')$('delivery-search-results').scrollIntoView({block:'nearest'})}}} $('search').oninput=()=>{selectedSAP=null;typingSearch=!!$('search').value.trim();$('productpick').value='';render();fitSearch()};let searchFrame=0;function fitSearch(){cancelAnimationFrame(searchFrame);searchFrame=requestAnimationFrame(()=>{let dock=$('searchdock'),host=$('suggestions');if(!dock.classList.contains('searching')||document.activeElement!==$('search'))return;let vv=window.visualViewport,top=vv?.offsetTop||0,height=vv?.height||window.innerHeight,bottom=top+height-12;let input=$('search').getBoundingClientRect();let max=Math.max(44,Math.min(210,height-input.height-36));dock.style.setProperty('--search-space',max+'px');let desired=host.hidden?0:Math.min(host.scrollHeight,max);let edge=host.hidden?input.bottom:host.getBoundingClientRect().top+desired;let delta=Math.max(0,edge-bottom);if(delta>1)window.scrollBy(0,Math.ceil(Math.min(delta,Math.max(0,input.top-top-8))));});}function closeSearch(){ $('searchdock').classList.remove('searching'); }$('search').onfocus=()=>{ $('searchdock').classList.add('searching');fitSearch();$('search').select();if($('search').value.trim()){selectedSAP=null;typingSearch=true;render()}};$('search').onblur=()=>{closeSearch();if(typingSearch){typingSearch=false;render()}};window.visualViewport?.addEventListener('resize',fitSearch);window.visualViewport?.addEventListener('scroll',fitSearch);$('search').onkeydown=e=>{if(e.key==='Enter'){let b=$('suggestions').querySelector('button');if(! $('suggestions').hidden&&b){e.preventDefault();b.click()}}else if(e.key==='Escape'){typingSearch=false;render();$('search').blur()}};$('productpick').onchange=render;$('categorypick').onchange=()=>{categoryFilter=$('categorypick').value;$('productpick').value='';render()};function tab(t){if(document.activeElement instanceof HTMLElement)document.activeElement.blur();$('moremenu').open=false;$('storemanage').open=false;closeSearch();if(mode==='delivery')deliveryDate=$('date').value;else if(mode==='order')orderDate=$('date').value;else if(mode==='sales'||mode==='bulk'||mode==='import')salesDate=$('date').value;typingSearch=false;selectedSAP=null;mode=t;if(['count','current','combined'].includes(t))$('search').value='';$('date').value=t==='delivery'?deliveryDate:t==='loss'?iso(new Date()):t==='order'?orderDate:salesDate;$('productpick').value='';render();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}function el(tag,text,parent){let e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e}function field(parent,value,type,placeholder,fn){let e=el('input',undefined,parent);e.type=type;e.value=value??'';e.placeholder=placeholder;if(type==='number'){e.min=0;e.step=1;e.inputMode='numeric'}e.onchange=()=>fn(e.value);return e}function codesFor(c){return [c,...(db.sapLinks?.[c]||[])]}
 function parentOf(c){return Object.keys(db.sapLinks||{}).find(k=>db.sapLinks[k].includes(c))}
 function guarded(c){return parentOf(c)||db.sapLinks?.[c]?.length}
 function summed(c,fn){let n;for(let k of codesFor(c)){let v=fn(k);if(Number.isFinite(v))n=(n??0)+v}return n}
@@ -220,31 +220,93 @@ function officeView(v){
  if(path)b.insertAdjacentHTML('afterbegin','<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>')
  }
 }
-function cycleRows(start){
- let d=truckSource(start),lag=(new Date(d+'T12:00:00').getDay()+5)%7,through=shift(d,-lag-6),lead=(Date.parse(start)-Date.parse(d))/86400000;
- let rows=[];
- if(lead>0)for(let p of quickProducts()){
-  if(parentOf(p.code))continue;
-  let plan=smartPlan(p,d,lead,through);
-  if(!plan.f)continue;
-  let days=plan.days.slice(lead),actual=days.map(day=>get(day,p.code));
-  if(!actual.every(Number.isFinite))continue;
-  rows.push({p,a:actual.reduce((s,x)=>s+x,0),f:plan.f.slice(lead).reduce((s,x)=>s+x,0),b:days.reduce((s,x)=>s+plan.avg*rate(x)/100,0)});
+function reportEnd(d){return shift(d,-6-(new Date(d+'T12:00:00').getDay()+5)%7)}
+function chooseModel(h){
+ let n=h.length,plain={average:false,factor:1};
+ if(n<2)return plain;
+ const error=k=>h.reduce((s,r)=>s+Math.abs(r.a-r[k]),0);
+ let average=h.filter(r=>Math.abs(r.a-r.b)<Math.abs(r.a-r.old)).length>=Math.ceil(2*n/3)&&error('b')<.95*error('old');
+ let k=average?'b':'old',miss=h.map(r=>r.a-r[k]),total=h.reduce((s,r)=>s+r[k],0);
+ let bias=miss.reduce((s,x)=>s+x,0),agree=miss.filter(x=>x*bias>0).length;
+ let factor=total>0&&agree>=Math.ceil(2*n/3)?1+Math.max(-.15,Math.min(.15,bias/(total+8)*n/(n+6))):1;
+ if(h.reduce((s,r)=>s+Math.abs(r.a-r[k]*factor),0)>=error(k))factor=1;
+ return {average,factor}
+}
+function scheduleDefault(pool,through){
+ let tests=pool.filter(x=>x.end<=through).slice(-8);
+ return tests.length>=2&&tests.filter(x=>x.base<x.old).length>=Math.ceil(2*tests.length/3)&&tests.reduce((n,x)=>n+x.base-.95*x.old,0)<0
+}
+function pickModel(history,through,preferred){
+
+ let h=(history||[]).filter(r=>r.end<=through&&r.end>=shift(through,-84)).slice(-8);
+ let wins=h.filter(r=>Math.abs(r.a-r.old)<Math.abs(r.a-r.b)).length;
+ let itemWins=h.length>=2&&wins>=Math.ceil(h.length*2/3)&&h.reduce((s,r)=>s+Math.abs(r.a-r.old)-Math.abs(r.a-r.b),0)<0;
+ let fallback={average:preferred&&!itemWins&&h.length>0,factor:1,n:h.length};
+ if(h.length<3)return fallback;
+ let m=chooseModel(h);
+ // Validate each change on later cycles, using only reports released by that order.
+ let gain=[0,0];
+ for(let r of h){
+  let earlier=h.filter(x=>x.end<=r.through);
+  let trial=chooseModel(earlier),base=trial.average?r.b:r.old;
+  if(trial.average)gain[0]+=Math.abs(r.a-r.old)-Math.abs(r.a-r.b);
+  if(trial.average===m.average&&(trial.factor-1)*(m.factor-1)>0)gain[1]+=Math.abs(r.a-base)-Math.abs(r.a-base*trial.factor)
  }
- return {rows,d,through}
+ if(m.average&&gain[0]<=0&&!fallback.average)return fallback;
+ if(!m.average&&fallback.average)return fallback;
+ if(gain[1]<=0)m.factor=1;
+ return {...m,n:h.length}
+}
+function explainModel(m){
+ return (m.average?'Simple average':'Weekday forecast')+(m.factor===1?'':' · '+(m.factor>1?'+':'')+((m.factor-1)*100).toFixed(1)+'%')+' · '+m.n+' prior cycles'
+}
+var learnedCache;
+function learnCycles(){
+ let today=iso(new Date());
+ if(learnedCache?.db===db&&learnedCache.today===today)return learnedCache;
+ let weeks=new Set(),history=new Map(),pool={3:[],4:[]},results=[];
+ for(let day of [...Object.keys(db.sales),...Object.keys(db.completeReports||{})])if(validDate(day)&&day<today)weeks.add(shift(day,-((new Date(day+'T12:00:00').getDay()+3)%7)));
+ for(let start of [...weeks].sort()){
+  let pair=[start,shift(start,4)].map(t=>{
+   let end=shift(t,regular(t)-1),d=truckSource(t),through=reportEnd(d),rows=[];
+   let preferred=scheduleDefault(pool[regular(t)],through);
+   if(end<today)for(let p of quickProducts()){
+    if(parentOf(p.code))continue;
+    let lead=(Date.parse(t)-Date.parse(d))/86400000;
+    if(lead<=0)continue;
+    let actual=Array.from({length:regular(t)},(_,i)=>get(shift(t,i),p.code));
+    if(!actual.every(Number.isFinite))continue;
+    let plan=smartPlan(p,d,lead,through);
+    if(!plan.f)continue;
+    let days=plan.days.slice(lead),key=p.code+'/'+regular(t);
+    if(!history.has(key))history.set(key,[]);
+    let h=history.get(key),m=pickModel(h,through,preferred);
+    let old=plan.f.slice(lead).reduce((s,x)=>s+x,0),b=days.reduce((s,x)=>s+plan.avg*rate(x)/100,0);
+    let r={p,end,through,a:actual.reduce((s,x)=>s+x,0),old,b,f:(m.average?b:old)*m.factor,m};
+    rows.push(r);
+    if(days.every(day=>rate(day)===100))h.push(r)
+   }
+   if(rows.length&&Array.from({length:regular(t)},(_,i)=>rate(shift(t,i))).every(x=>x===100))pool[regular(t)].push({...demandScore(rows),end});
+   return {rows,d,through}
+  });
+  if(pair.some(x=>x.rows.length))results.push({start,first:pair[0],last:pair[1]})
+ }
+ return learnedCache={today,db,results,history,pool}
 }
 function combinedWeek(first,last){
  let map=new Map(last.map(r=>[r.p.code,r])),rows=[];
  for(let r of first){
   let t=map.get(r.p.code);
-  if(t)rows.push({p:r.p,a:r.a+t.a,f:r.f+t.f,b:r.b+t.b})
+  if(t)rows.push({p:r.p,a:r.a+t.a,old:r.old+t.old,f:r.f+t.f,b:r.b+t.b})
  }
  return rows
 }
 function demandScore(rows){
- let s={sold:0,plan:0,error:0,base:0,under:0,over:0,underValue:0,overValue:0,missing:0};
- for(let {p,a,f,b} of rows){
+ let s={sold:0,plan:0,error:0,base:0,under:0,over:0,underValue:0,overValue:0,missing:0,old:0,priced:0,cost:0,priorCost:0,avgCost:0,avgPlan:0,priorPlan:0};
+ for(let {p,a,f,b,old} of rows){
   let gap=Math.abs(a-f),side=a>f?'under':'over',price=cents(p.code);
+  s.old+=Math.abs(a-old);s.priorPlan+=old;s.avgPlan+=b;
+  if(price!=null){s.priced+=a*price;s.cost+=gap*price;s.avgCost+=Math.abs(a-b)*price;s.priorCost+=Math.abs(a-old)*price}
   s.sold+=a;s.plan+=f;s.error+=gap;s.base+=Math.abs(a-b);
   s[side]+=gap/p.size;
   if(price==null)s.missing+=gap;else s[side+'Value']+=gap*price
@@ -257,8 +319,18 @@ function showDemand(host,label,rows,info){
  let s=demandScore(rows),num=x=>x.toFixed(1),money=x=>dollars(Math.round(x));
  let score=x=>s.sold>0?num(100*(1-x/s.sold))+'%': '—';
  el('strong',label+' · '+score(s.error),block);
- el('small',num(s.plan)+' forecast / '+s.sold+' sold · '+rows.length+(rows.length===1?' product':' products'),block);
- el('small','Simple average accuracy '+score(s.base),block);
+ el('small',num(s.plan)+' forecast / '+s.sold+' sold · '+rows.length+(info?(rows.length===1?' product':' products'):' product forecasts'),block);
+ el('small','v8.1 '+score(s.old)+' · Simple average '+score(s.base),block);
+ let dollar=x=>s.priced?num(100*(1-x/s.priced))+'%':'—';
+ el('small','Dollar accuracy '+dollar(s.cost)+' · v8.1 '+dollar(s.priorCost),block);
+ el('small','Volume '+score(Math.abs(s.sold-s.plan))+' · v8.1 '+score(Math.abs(s.sold-s.priorPlan)),block);
+ if(!info){
+  el('small','Simple average · Dollars '+dollar(s.avgCost)+' · Volume '+score(Math.abs(s.sold-s.avgPlan)),block);
+  let changed=rows.filter(r=>Math.abs(r.f-r.old)>.00001).length;
+  el('small',changed+' of '+rows.length+' product forecasts changed',block);
+  if(s.missing)el('small',num(s.missing)+' units of error unpriced',block);
+  return
+ }
  let grid=el('div',undefined,block);grid.className='casePair';
  for(let side of ['under','over']){
   let cell=el('div',undefined,grid);
@@ -275,30 +347,28 @@ function showDemand(host,label,rows,info){
   let diff=gap(r),base=Math.abs(r.b-r.a),price=cents(r.p.code);
   el('b',r.p.name+' · '+(diff<.05?'On target':num(diff)+(r.f<r.a?' under':' over')),line);
   el('small',num(r.f)+' forecast · '+num(r.b)+' average · '+r.a+' sold',line);
+  if(r.m)el('small',explainModel(r.m)+' · v8.1 '+num(r.old),line);
   el('small',(num(diff)===num(base)?'Tie':diff<base?'Forecast closer':'Average closer')+' · '+num(diff/r.p.size)+' cases · '+(price==null?'Unpriced':money(diff*price)),line)
  }
 }
 function replay(v){
- el('h2','Delivery accuracy',v);
+ el('h2','Delivery accuracy',v);el('small','Main score shows v8.2 Adaptive. Compare with v8.1 and Simple average below.',v);
  el('small','Historical backtest · Higher is better. Only products with complete sales for each period are scored.',v);
  let help=el('details',undefined,v);el('summary','How to read the scores',help);
  el('p','Accuracy is 100% minus total absolute product misses divided by units sold. It can go negative. A dash means zero sales. Weekly scores combine both cycles for matching products, so opposite misses can cancel within a product.',help);
  el('p','Cases are fractional equivalents using current pack sizes. Dollars use current unit prices. These measure demand differences before inventory, not actual shortages, waste or lost revenue. Don’t add weekly and cycle figures together.',help);
- el('p','Each order uses reports available by its order date, the current catalog and holiday settings, and no learned corrections. The simple average uses the same available history and holiday rates. A product needs at least seven earlier usable sales days and recent history.',help);
- let today=iso(new Date()),weeks=new Set();
- for(let day of [...Object.keys(db.sales),...Object.keys(db.completeReports||{})])if(validDate(day)&&day<today)weeks.add(shift(day,-((new Date(day+'T12:00:00').getDay()+3)%7)));
+ el('p','Each order uses reports available by its order date, the current catalog and holiday settings, and earlier completed cycles of the same type. A schedule defaults to the average after at least two earlier tests, wins in two thirds of tests and over 5% less error. Individual results can override this. Corrections need at least three prior cycles and evidence from later tests. Bias corrections are capped at 15%. v8.1 is the previous backtest baseline. Dollar accuracy weights misses and sales by current price, excluding unpriced products. Volume compares totals, so opposite misses cancel. The overall score counts each cycle once. The simple average uses the same available history and holiday rates. A product needs at least seven earlier usable sales days and recent history.',help);
+ let results=learnCycles().results;
+ if(results.length)showDemand(v,'All cycles · '+results.length+' weeks',results.flatMap(x=>x.first.rows.concat(x.last.rows)));
  let scored=0;
- for(let start of [...weeks].sort().reverse()){
-  if(shift(start,6)>=today)continue;
-  let first=cycleRows(start),last=cycleRows(shift(start,4));
-  if(!first.rows.length&&!last.rows.length)continue;
+ for(let {start,first,last} of [...results].reverse()){
   let box=el('div',undefined,v);box.className='moneyBox';
   el('strong',shortDay(start)+' – '+shortDay(shift(start,6))+' · '+start.slice(0,4),box);
   let info=x=>shortDay(x.d)+' order · sales through '+shortDay(x.through);
   showDemand(box,'Thu–Sun',first.rows,info(first));
   showDemand(box,'Mon–Wed',last.rows,info(last));
   showDemand(box,'Full week',combinedWeek(first.rows,last.rows),info(first)+' / '+info(last));
-  if(++scored===12)break
+  scored++
  }
  if(!scored)el('p','Import more SBT history to compare completed weeks. Each product needs a full cycle and at least seven earlier sales days available at order time.',v)
 }
@@ -307,7 +377,16 @@ if(['history','movers'].includes(mode))analyticsBack(v);
 if(mode==='products')el('button','Product cleanup · Link SAPs',v).onclick=()=>tab('cleanup');
 if(mode==='cleanup'){$('controls').hidden=true;cleanupView(v);return}if(mode==='write'){$('controls').hidden=true;writeView(v);return}if(mode==='holiday'){$('controls').hidden=true;holidayScreen(v);return}if(mode==='compare'){$('controls').hidden=true;compareView(v);return}if(mode==='check'){$('controls').hidden=true;reviewPlans(v);return}if(mode.startsWith('office')){officeView(v);return}if(mode==='zero'){zeroView(v);return}if(mode==='current'){currentView(v);return}if(mode==='combined'){combinedView(v);return}if(mode==='count'){countView(v);return}let d=$('date').value||iso(new Date());$('datebar').hidden=['products','import','movers'].includes(mode);$('datebar').style.display=['products','import','movers'].includes(mode)?'none':'flex';let cp=$('categorypick');cp.hidden=!['sales','order','history','inventory','loss','performance','delivery'].includes(mode);cp.replaceChildren();for(let [k,l] of [['all','All categories'],...categories.map(c=>[c,c]),['unassigned','Unassigned']]){let o=el('option',l,cp);o.value=k}cp.value=categoryFilter;let products=db.products.filter(p=>(mode==='products'||(mode==='history'&&!parentOf(p.code))||!p.archived)&&searchMatches(p));let query=$('search').value.trim().toLowerCase();if(query)products.sort((a,b)=>Number(b.code===query||b.name.toLowerCase()===query)-Number(a.code===query||a.name.toLowerCase()===query));$('daylabel').textContent=new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'long'});let rs=shift(d,-((new Date(d+'T12:00:00').getDay()+3)%7));$('reportlabel').textContent=mode==='sales'||mode==='bulk'?'Reporting week: '+rs+' through '+shift(rs,6):'';if(!cp.hidden&&categoryFilter!=='all')products=products.filter(p=>categoryFilter==='unassigned'?!(p.categories||[]).length:(p.categories||[]).includes(categoryFilter));let pick=$('productpick'),chosen=pick.value;pick.hidden=mode!=='sales';pick.replaceChildren();let all=el('option','All matching products',pick);all.value='';for(let p of products){let o=el('option',p.name+' · '+p.code,pick);o.value=p.code}if(products.some(p=>p.code===chosen))pick.value=chosen;if(mode==='sales'&&pick.value)products=products.filter(p=>p.code===pick.value);if(mode==='delivery'){deliveryView(v,d,products);return}if(typingSearch&&!$('suggestions').hidden)return;if(mode==='loss'){lossView(v,d,products);return}if(mode==='performance'){performanceView(v,d,products);return}if(mode==='settings'){settingsView(v);return}if(mode==='movers'){moversView(v);return}if(mode==='import'){importView(v);return}if(mode==='backup'){el('h2','Backup your data',v);el('p','Current store: '+activeStore.name+'. Single-store restore replaces only this store.',v);let allBackup=el('button','Download all stores backup',v);allBackup.onclick=()=>{save();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(registry)],{type:'application/json'}));a.download='mission-all-stores-'+iso(new Date())+'.json';a.click()};el('p','Data stays in this browser. Clearing browser storage or changing phones can erase it. Export regularly.',v);let b=el('button','Download backup',v);b.onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='mission-backup-'+iso(new Date())+'.json';a.click()};let f=el('input',undefined,v);f.type='file';f.accept='.json';f.onchange=async()=>{try{let x=JSON.parse(await f.files[0].text());if(Array.isArray(x.stores)){if(!x.stores.length||!x.stores.every(st=>typeof st.id==='string'&&typeof st.name==='string'&&Array.isArray(st.data?.products)&&st.data.sales&&typeof st.data.sales==='object')||new Set(x.stores.map(st=>st.id)).size!==x.stores.length)throw Error();if(confirm('Replace ALL stores with this backup?')){registry=x;activeStore=registry.stores.find(st=>st.id===registry.active)||registry.stores[0];db=activeStore.data;migrate();save();storeMenu();render()}return}if(!Array.isArray(x.products)||!x.products.every(p=>typeof p.code==='string'&&typeof p.name==='string')||!x.sales||typeof x.sales!=='object')throw Error();if(confirm('Replace current data with backup?')){db=x;migrate();save();render()}}catch(e){alert('Invalid backup')}};return}let day=new Date(d+'T12:00:00').getDay(),start=shift(d,-((day+3)%7));el('h2',({sales:'Enter units sold',history:'Week of '+start,products:'Item Info',bulk:'Bulk weekly sales',order:day===1||day===4?'Suggested order':'Non order day',inventory:'Rolling inventory'})[mode],v);if(mode==='inventory'){inventoryView(v,products);return}if(mode==='products'){catalog(v,products);return}if(mode==='sales'){el('p','Blank = not entered. Enter 0 for no sales. Changes save automatically.',v);let active=db.products.filter(p=>!p.archived),done=active.filter(p=>get(d,p.code)!==undefined).length;let prog=el('progress',undefined,v);prog.max=active.length||1;prog.value=done;let status=el('small',done+' of '+active.length+' products entered',v);let b=el('button',unfinished?'Show all products':'Show only unentered',v);b.onclick=()=>{unfinished=!unfinished;render()};if(unfinished)products=products.filter(p=>get(d,p.code)===undefined);v.updateProgress=()=>{let n=active.filter(p=>get(d,p.code)!==undefined).length;prog.value=n;status.textContent=n+' of '+active.length+' products entered';if(unfinished)render()}}if(mode==='bulk'){el('p','Week '+start+' through '+shift(start,6)+'. Blank = unknown; 0 = no sales. Paste seven tab-separated columns from Sheets into the box below, in the displayed product order.',v);let paste=el('textarea',undefined,v);paste.placeholder='Paste sales grid here';paste.style.width='100%';let wrap=el('div',undefined,v);wrap.style.overflowX='auto';let t=el('table',undefined,wrap),h=el('tr',undefined,t);el('th','Product',h);for(let i=0;i<7;i++)el('th',['Thu','Fri','Sat','Sun','Mon','Tue','Wed'][i],h);let cells=[];for(let p of products){let r=el('tr',undefined,t);el('td',p.name+' · '+p.code,r);cells.push(Array.from({length:7},(_,i)=>{let x=field(el('td',undefined,r),rawSale(shift(start,i),p.code),'number','',()=>{});x.style.width='65px';return x}))}let apply=el('button','Apply pasted grid',v);apply.onclick=()=>{let rows=paste.value.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(r=>r.split('\t'));if(rows.length!==cells.length||rows.some(r=>r.length!==7||r.some(x=>x.trim()!==''&&!/^\d+$/.test(x.trim())))){alert('Expected '+cells.length+' rows and 7 numeric columns (or blanks).');return}rows.forEach((r,i)=>r.forEach((x,j)=>cells[i][j].value=x.trim()))};let commit=el('button','Save entire week',v);commit.onclick=()=>{if(cells.flat().some(x=>!x.checkValidity())){alert('Use whole nonnegative quantities');return}if(!confirm('Save displayed week? Blank cells clear existing entries for these products.'))return;products.forEach((p,i)=>cells[i].forEach((x,j)=>{let dt=shift(start,j);db.sales[dt]??={};if(x.value==='')delete db.sales[dt][p.code];else db.sales[dt][p.code]=Number(x.value)}));save();alert('Week saved')};return}let report=shift(start,day===4?-21:-14), weeks=Number(sessionStorage.getItem('missionForecastWeeks:'+activeStore.id)||1); if(mode==='order'){orderView(v,d,day,products);return}for(let p of products){let a=el('article',undefined,v),s=el('span',p.name||'SAP '+p.code,a);nameBOH(s,p);el('small',p.name?'SAP '+p.code:'',s);if(mode==='sales'){field(a,rawSale(d,p.code),'number','Units',x=>{db.sales[d]??={};if(x==='')delete db.sales[d][p.code];else db.sales[d][p.code]=Math.max(0,Math.floor(Number(x)));save();v.updateProgress?.()})}if(mode==='products'){field(a,p.name,'text','Product name',x=>{p.name=x;save()});field(a,p.size||'','number','Case size',x=>{p.size=Math.max(0,Math.floor(Number(x)));save()});el('small','Allocation',a);field(a,p.allocation,'number','Allocation',x=>{p.allocation=Math.max(0,Math.floor(Number(x)));save()})}if(mode==='history'){let vals=Array.from({length:7},(_,i)=>get(shift(start,i),p.code));el('small','Thu–Wed: '+vals.map(x=>x??'—').join(' / '),s);el('strong',vals.reduce((a,b)=>a+(b??0),0)+' units ('+vals.filter(x=>x!==undefined).length+'/7 days)',a)}}}
 let hideZero=false;
-function forecast(p,target,asof,through=asof){let n=0,total=0,weight=0;for(let k=1;k<=56;k++){let dt=shift(asof,-k);if(dt>through)continue;if(rate(dt)!==100)continue;if(new Date(dt+'T12:00:00').getDay()!==new Date(target+'T12:00:00').getDay())continue;let x=get(dt,p.code);if(typeof x!=='number'||!Number.isFinite(x))continue;let w=[4,3,2,1][Math.floor((k-1)/14)];total+=x*w;weight+=w;n++}return {value:weight?total/weight:null,n}}
+function forecast(p,target,asof,through=asof){
+ let n=0,total=0,weight=0;
+ let first=(new Date(asof+'T12:00:00').getDay()-new Date(target+'T12:00:00').getDay()+7)%7||7;
+ for(let k=first;k<=56;k+=7){
+  let dt=shift(asof,-k);if(dt>through||rate(dt)!==100)continue;
+  let x=get(dt,p.code);if(!Number.isFinite(x))continue;
+  let w=4-Math.floor((k-1)/14);total+=x*w;weight+=w;n++
+ }
+ return {value:weight?total/weight:null,n}
+}
 function gapForecast(p,target,asof){let f=forecast(p,target,asof);if(f.value!==null)return f.value;let total=0,n=0;for(let k=1;k<=56;k++){let x=get(shift(asof,-k),p.code);if(Number.isFinite(x)){total+=x;n++}}return n?total/n:null}
 function showEstBOH(){return localStorage.getItem('missionShowEstBOH')!=='off'}
 function nameBOH(host,p){if(!showEstBOH())return;let inv=inventoryAt(p,shift(iso(new Date()),1));let b=el('small','Est. BOH: '+(inv.qty===null?'—':Math.round(inv.qty)),host);b.className='est-boh';b.title=inv.qty===null?'No inventory baseline':('Through today; '+(inv.estimated?'assumed zero starting inventory; ':'')+(inv.missing||0)+' days with estimated sales or unreported deliveries');}
@@ -463,7 +542,18 @@ function writeView(v){
  let plans=quickProducts().map(p=>smartPlan(p,d,lead)),eligible=plans.filter(r=>r.f);
  el('small',eligible.length+' of '+plans.length+' items forecastable · '+eligible.filter(r=>r.assumed).length+' with assumed starting stock',ready);
  if(warnings.length)el('small','Missing quantities count as zero. Unconfirmed quantities from the forecast date onward are estimates. Unsaved changes are excluded.',ready);
+ let changed=eligible.filter(r=>r.model.average||r.model.factor!==1);
+ let details=el('details',undefined,ready);el('summary','Forecast · '+(db.forecastMethod==='average'?'Simple average':'Adaptive'),details);
+ el('small','Reports through '+shortDay(reportEnd(d<today?d:today))+' at the latest. Changes apply to demand after delivery.',details);
+ let method=el('select',undefined,details);method.setAttribute('aria-label','Forecast method');
+ for(let [value,label] of [['adaptive','Adaptive · v8.2'],['average','Simple average']])el('option',label,method).value=value;
+ method.value=db.forecastMethod||'adaptive';
+ method.onchange=()=>{db.forecastMethod=method.value;save();render()};
+ el('small',changed.length+' items use the average or a bias correction. Backtest always compares both methods.',details);
+ for(let r of changed)el('small',r.p.name+' · '+explainModel(r.model),details);
  let saved=db.writeRuns?.[key];
+ if(saved&&saved.v82&&saved.method!==(db.forecastMethod||'adaptive'))el('small','Forecast method changed. Regenerate to update this order.',ready);
+ if(saved&&!saved.v82)el('small','Saved with a previous version. Regenerate to apply v8.2.',ready);
  if(saved&&regular(t)===3&&!saved.shortageOnly&&saved.lines.some(r=>r.reason&&r.reason!=='Required'&&r.cases>0)){
  el('small','This saved order used the previous Monday minimum. Generate again for shortages only.',ready);saved=null
  }
@@ -473,7 +563,7 @@ function writeView(v){
  let go=btn(ready,warnings.length?'Generate Order Anyway':saved?'Regenerate Order':'Generate Order',()=>{
  if(!eligible.length)return;
  let lines=plans.map(r=>({code:r.p.code,name:r.p.name,reason:r.reason,size:r.p.size,cases:r.cases??null,out:r.out,stock:r.stock,pre:r.pre,post:r.post,boh:r.boh,incoming:r.incoming,assumed:r.assumed}));
- (db.writeRuns??={})[key]={shortageOnly:true,linkVersion:db.linkVersion||0,lines,checks,stamp:new Date().toLocaleString()};
+ (db.writeRuns??={})[key]={v82:true,method:db.forecastMethod||"adaptive",shortageOnly:true,linkVersion:db.linkVersion||0,lines,checks,stamp:new Date().toLocaleString()};
  if(src>=d&&d===today)recordPlans(plans,d);
  save();render();$('generatedOrder')?.scrollIntoView?.({block:'start'})
  });go.className='generate';go.disabled=!eligible.length;
@@ -591,7 +681,7 @@ function grade(c,d){
 }
 function smartPlan(p,d,customLead,through){
  let c=p.code,lead=customLead??cycle(d),today=iso(new Date()),cut=d<today?d:today,g=through?{factor:1}:grade(c,cut);
- let dates=Array.from({length:56},(_,i)=>shift(cut,-1-i)),known=dates.filter(t=>(!through||t<=through)&&rate(t)===100&&Number.isFinite(get(t,c)));
+ let limit=through||reportEnd(cut);let dates=Array.from({length:56},(_,i)=>shift(cut,-1-i)),known=dates.filter(t=>t<=limit&&rate(t)===100&&Number.isFinite(get(t,c)));
  let result={p,g,last:known[0]},sum=a=>a.reduce((v,x)=>v+x,0);
  if(!lead||known.length<7||known[0]<shift(cut,-21)||!(p.size>0))return result;
  let recent=Array.from({length:7},(_,i)=>shift(known[0],-i)),prior=recent.map(t=>shift(t,-7));
@@ -599,8 +689,13 @@ function smartPlan(p,d,customLead,through){
  let trend=full(recent)&&full(prior)?(sum(sales(recent))-sum(sales(prior)))/Math.max(1,sum(sales(prior))):null;
  let excess=a=>full(a)&&a.every(t=>Number.isFinite(unitsAt(db.receipts,t,c)))&&sum(a.map(t=>unitsAt(db.receipts,t,c)-(unitsAt(db.outs,t,c)||0)-(get(t,c)||0)))>=p.size;
  let avg=sum(sales(known))/known.length,days=Array.from({length:lead+regular(shift(d,lead))},(_,i)=>shift(d,i));
- let f=days.map(day=>rate(day)/100*Math.max(0,(forecast(p,day,cut,through).value??avg)*g.factor*(1+Math.min(.15,Math.max(-.15,(trend||0)*.3)))));
- if(through)return {days,f,avg};let inv=fifo(p,d,true,true),counted=stockCounts(c).some(e=>e.date===d&&e.kind==='count'&&e.fresh);
+ let f=days.map(day=>rate(day)/100*Math.max(0,(forecast(p,day,cut,limit).value??avg)*(1+Math.min(.15,Math.max(-.15,(trend||0)*.3)))));
+ if(through)return {days,f,avg};
+ let m=pickModel(learnCycles().history.get(c+'/'+regular(shift(d,lead))),reportEnd(cut),scheduleDefault(learnCycles().pool[regular(shift(d,lead))],reportEnd(cut)));
+ if(db.forecastMethod==='average')m={...m,average:true,factor:1};
+ result.model=m;
+ for(let i=lead;i<f.length;i++)f[i]=(m.average?avg*rate(days[i])/100:f[i])*m.factor;
+ let inv=fifo(p,d,true,true),counted=stockCounts(c).some(e=>e.date===d&&e.kind==='count'&&e.fresh);
  if(inv.qty==null)return result;
  let boh=Math.max(0,inv.qty+(counted?0:truck(d,p)-Math.max(unitsAt(db.losses,d,c)||0,unitsAt(db.outs,d,c)||0)));
  let pre=sum(f.slice(0,lead)),post=sum(f.slice(lead)),stock=boh,incoming=0,out;
@@ -723,7 +818,7 @@ function reviewPlans(v){
  el('small','Delivery '+shortDay(shift(d,cycle(d)))+' · '+activeStore.name,v);
  let graded=rows.filter(r=>r.g.n),n=graded.reduce((s,r)=>s+r.g.n,0),err=graded.reduce((s,r)=>s+r.g.error,0);
  el('h3',n?'Average miss · '+(err/n).toFixed(1)+' units per item per day':'Waiting for actual sales',v);
- el('p','The last 12 weeks of matched sales guide adjustments of up to 15% per item after three regular sales days.',v);
+ el('p','Recorded daily misses are shown below. Forecasts learn separately from previous Monday and Thursday cycles.',v);
  el('small','Trend compares the latest 7 sales days with the previous 7. Extra stock means net deliveries exceeded sales by at least a case in both weeks. ~ means starting stock was assumed. Counts are treated as taken after stocking and pulling stales. Check recent deliveries before ordering.',v);
  let sorted=rows.filter(r=>r.f||r.g.n).sort((a,b)=>(!!b.out-!!a.out)||(!!b.over-!!a.over)||b.cases-a.cases);
  if(!sorted.length)el('p','Import weekly SBT reports to start.',v);
@@ -731,6 +826,7 @@ function reviewPlans(v){
   let a=el('article',undefined,v);a.className='reviewcard';
   el('strong',r.p.name+' · '+r.p.code+(r.f?' · '+r.cases+' cs':''),a);
   if(r.f){
+   el('small',explainModel(r.model),a);
    el('small','Sales through '+r.last+' · '+(r.trend==null?'Need two full weeks':Math.round(r.trend*100)+'% vs prior week')+(r.sparse?' · Limited history':''),a);
    el('div','Stock '+(r.assumed?'~':'')+r.boh+' · Expected sales '+r.pre+' before delivery, '+r.post+' after',a);
    el('small','Incoming '+r.incoming+' units · Projected at delivery '+r.stock,a);
@@ -739,7 +835,7 @@ function reviewPlans(v){
    if(r.out)el('strong','May run out '+shortDay(r.out),a);
    if(r.over)el('strong','Check extra stock · 2 weeks running',a)
   }
-  let g=r.g;if(g.n)el('small',g.n+' matched days · '+Math.round(g.predicted)+' forecast / '+g.actual+' sold · avg miss '+(g.error/g.n).toFixed(1)+' · adjustment '+Math.round((g.factor-1)*100)+'%',a)
+  let g=r.g;if(g.n)el('small',g.n+' matched days · '+Math.round(g.predicted)+' forecast / '+g.actual+' sold · avg miss '+(g.error/g.n).toFixed(1),a)
  }
 }
 
