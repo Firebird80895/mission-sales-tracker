@@ -47,7 +47,13 @@ body[data-theme=dark] .tiles svg{color:#ff9da7}
 .writer input,.writer select{max-width:100%;min-width:0}
 .moneyBox details{margin-top:8px}
 @media(max-width:370px){.tiles .officecard{padding:10px!important}.tiles strong{font-size:16px}}
-</style></head><body><header><div class="storeline"><select id="storepick" aria-label="Active store"></select><small>v8.0.0</small></div><div id="livetotals" hidden></div></header><main><nav><button onclick="tab('write')">Write Order</button><button onclick="tab('count')">Count</button><button onclick="tab('office')">Office</button><details id="moremenu" hidden><summary>Office</summary><details id="storemanage"><summary>Stores</summary><button id="addstore">+ Add store</button><button id="renamestore">Rename</button></details></details></nav><section id="controls"><div id="datebar"><button id="prev" aria-label="Previous day">❮</button><label><strong id="daylabel"></strong><input type="date" id="date"></label><button id="next" aria-label="Next day">❯</button></div><small id="reportlabel"></small><div id="searchdock"><input id="search" type="text" enterkeyhint="search" autocomplete="off" aria-label="Search SAP or product name" placeholder="Search SAP or product name"><div id="suggestions" hidden></div></div><div id="delivery-search-results" hidden></div><select id="categorypick" aria-label="Product category"></select><select id="productpick" aria-label="Select product"></select></section><div id="view"></div></main><script>
+.moneyBox .demand{border-top:1px solid #bfd5ca;padding:12px 0 3px;margin-top:10px}
+.moneyBox .casePair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.casePair>div{background:white;border-radius:8px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.casePair>div:first-child{color:#943b12}
+.demand details[open]>summary:before{content:"− "}
+.demand summary{padding:7px 0}
+</style></head><body><header><div class="storeline"><select id="storepick" aria-label="Active store"></select><small>v8.1.0</small></div><div id="livetotals" hidden></div></header><main><nav><button onclick="tab('write')">Write Order</button><button onclick="tab('count')">Count</button><button onclick="tab('office')">Office</button><details id="moremenu" hidden><summary>Office</summary><details id="storemanage"><summary>Stores</summary><button id="addstore">+ Add store</button><button id="renamestore">Rename</button></details></details></nav><section id="controls"><div id="datebar"><button id="prev" aria-label="Previous day">❮</button><label><strong id="daylabel"></strong><input type="date" id="date"></label><button id="next" aria-label="Next day">❯</button></div><small id="reportlabel"></small><div id="searchdock"><input id="search" type="text" enterkeyhint="search" autocomplete="off" aria-label="Search SAP or product name" placeholder="Search SAP or product name"><div id="suggestions" hidden></div></div><div id="delivery-search-results" hidden></div><select id="categorypick" aria-label="Product category"></select><select id="productpick" aria-label="Select product"></select></section><div id="view"></div></main><script>
 const basePrice={"28934": [247, 15], "32693": [215, 12], "24521": [238, 8], "32694": [215, 12], "30958": [371, 6], "28937": [272, 12], "33054": [216, 16], "34003": [290, 9], "25924": [202, 10], "32820": [428, 10], "28938": [448, 8], "38460": [255, 10], "32961": [279, 8], "31041": [371, 6], "32683": [190, 12], "52602": [142, 9], "38044": [216, 16], "51538": [255, 10], "4336": [250, 18], "38658": [173, 16], "32579": [324, 10], "52084": [359, 16], "51531": [255, 10], "52031": [359, 16], "27875": [332, 6], "7752": [305, 16], "25681": [389, 15], "54574": [228, 10], "9191": [242, 20], "54411": [175, 20], "54575": [225, 10], "38381": [627, 5], "54578": [125, 24], "53202": [259, 10], "34732": [85, 11], "22339": [196, 15], "35346": [389, 15], "52512": [409, 15], "34117": [180, 24], "22882": [255, 20], "22351": [196, 15], "54993": [171, 12], "54573": [119, 20], "54523": [208, 20], "3740": [237, 10], "38259": [265, 16], "52492": [284, 16], "54791": [259, 8], "54683": [389, 15], "54511": [218, 16], "53485": [195, 24], "53407": [171, 9], "37983": [421, 15], "25689": [266, 24], "53055": [119, 15], "52531": [171, 9], "38743": [173, 19], "51694": [291, 16], "3661": [315, 12], "51472": [284, 16], "52972": [351, 10], "53364": [171, 9]},replacements={"51468": "53364", "51474": "53407", "54600": "54971", "38311": "37983", "44363": "54998"};
 Object.assign(basePrice,{'23902':[299,12],'53153':[409,null],'54971':[259,8],'54998':[421,15]});
 for(let [old,next] of Object.entries(replacements))basePrice[old]=basePrice[next];
@@ -198,7 +204,7 @@ function officeView(v){
  let items=stats?[
  ['Weekly sales','Units, dollars and price coverage','weekly'],
  ['Forecast vs actual','Saved predictions and biggest misses','compare'],
- ['Backtest','Replay past weeks with delayed reports','replay'],
+ ['Backtest','Delivery accuracy, cases and dollars','replay'],
  ['Product trends','Accuracy and stock risks','check'],
  ['Top movers','Best sellers over 28 days','movers']
  ]:[
@@ -214,42 +220,87 @@ function officeView(v){
  if(path)b.insertAdjacentHTML('afterbegin','<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>')
  }
 }
+function cycleRows(start){
+ let d=truckSource(start),lag=(new Date(d+'T12:00:00').getDay()+5)%7,through=shift(d,-lag-6),lead=(Date.parse(start)-Date.parse(d))/86400000;
+ let rows=[];
+ if(lead>0)for(let p of quickProducts()){
+  if(parentOf(p.code))continue;
+  let plan=smartPlan(p,d,lead,through);
+  if(!plan.f)continue;
+  let days=plan.days.slice(lead),actual=days.map(day=>get(day,p.code));
+  if(!actual.every(Number.isFinite))continue;
+  rows.push({p,a:actual.reduce((s,x)=>s+x,0),f:plan.f.slice(lead).reduce((s,x)=>s+x,0),b:days.reduce((s,x)=>s+plan.avg*rate(x)/100,0)});
+ }
+ return {rows,d,through}
+}
+function combinedWeek(first,last){
+ let map=new Map(last.map(r=>[r.p.code,r])),rows=[];
+ for(let r of first){
+  let t=map.get(r.p.code);
+  if(t)rows.push({p:r.p,a:r.a+t.a,f:r.f+t.f,b:r.b+t.b})
+ }
+ return rows
+}
+function demandScore(rows){
+ let s={sold:0,plan:0,error:0,base:0,under:0,over:0,underValue:0,overValue:0,missing:0};
+ for(let {p,a,f,b} of rows){
+  let gap=Math.abs(a-f),side=a>f?'under':'over',price=cents(p.code);
+  s.sold+=a;s.plan+=f;s.error+=gap;s.base+=Math.abs(a-b);
+  s[side]+=gap/p.size;
+  if(price==null)s.missing+=gap;else s[side+'Value']+=gap*price
+ }
+ return s
+}
+function showDemand(host,label,rows,info){
+ let block=el('section',undefined,host);block.className='demand';
+ if(!rows.length){el('small',label+' · No complete matches',block);return}
+ let s=demandScore(rows),num=x=>x.toFixed(1),money=x=>dollars(Math.round(x));
+ let score=x=>s.sold>0?num(100*(1-x/s.sold))+'%': '—';
+ el('strong',label+' · '+score(s.error),block);
+ el('small',num(s.plan)+' forecast / '+s.sold+' sold · '+rows.length+(rows.length===1?' product':' products'),block);
+ el('small','Simple average accuracy '+score(s.base),block);
+ let grid=el('div',undefined,block);grid.className='casePair';
+ for(let side of ['under','over']){
+  let cell=el('div',undefined,grid);
+  el('small',side==='under'?'Underforecast':'Overforecast',cell);
+  el('b',num(s[side])+(num(s[side])==='1.0'?' case':' cases'),cell);
+  el('small',money(s[side+'Value']),cell)
+ }
+ if(s.missing>0)el('small',num(s.missing)+' units excluded from dollars · missing price',block).className='omit';
+ let det=el('details',undefined,block);el('summary','Compare products',det);
+ el('small',info,det);
+ let gap=r=>Math.abs(r.f-r.a);
+ for(let r of [...rows].sort((x,y)=>gap(y)-gap(x))){
+  let line=el('div',undefined,det);line.className='vsline';
+  let diff=gap(r),base=Math.abs(r.b-r.a),price=cents(r.p.code);
+  el('b',r.p.name+' · '+(diff<.05?'On target':num(diff)+(r.f<r.a?' under':' over')),line);
+  el('small',num(r.f)+' forecast · '+num(r.b)+' average · '+r.a+' sold',line);
+  el('small',(num(diff)===num(base)?'Tie':diff<base?'Forecast closer':'Average closer')+' · '+num(diff/r.p.size)+' cases · '+(price==null?'Unpriced':money(diff*price)),line)
+ }
+}
 function replay(v){
- el('h2','Historical backtest',v);
- el('small','Estimated demand only. Uses the current catalog and holiday calendar, with no learned adjustments. Each order uses sales through the Wednesday before the most recent Tuesday release. Live orders stay unchanged.',v);
+ el('h2','Delivery accuracy',v);
+ el('small','Historical backtest · Higher is better. Only products with complete sales for each period are scored.',v);
+ let help=el('details',undefined,v);el('summary','How to read the scores',help);
+ el('p','Accuracy is 100% minus total absolute product misses divided by units sold. It can go negative. A dash means zero sales. Weekly scores combine both cycles for matching products, so opposite misses can cancel within a product.',help);
+ el('p','Cases are fractional equivalents using current pack sizes. Dollars use current unit prices. These measure demand differences before inventory, not actual shortages, waste or lost revenue. Don’t add weekly and cycle figures together.',help);
+ el('p','Each order uses reports available by its order date, the current catalog and holiday settings, and no learned corrections. The simple average uses the same available history and holiday rates. A product needs at least seven earlier usable sales days and recent history.',help);
  let today=iso(new Date()),weeks=new Set();
- for(let day of Object.keys(db.sales))if(validDate(day)&&day<today)weeks.add(shift(day,-((new Date(day+'T12:00:00').getDay()+3)%7)));
+ for(let day of [...Object.keys(db.sales),...Object.keys(db.completeReports||{})])if(validDate(day)&&day<today)weeks.add(shift(day,-((new Date(day+'T12:00:00').getDay()+3)%7)));
  let scored=0;
- for(let start of [...weeks].sort().reverse().slice(0,12)){
- if(shift(start,6)>=today)continue;
- let lines=new Map(),n=0,total=0,error=0,base=0,days=new Set(),windows=[];
- for(let t of [start,shift(start,4)]){
- let d=truckSource(t),lag=(new Date(d+'T12:00:00').getDay()+5)%7,through=shift(d,-lag-6),lead=(Date.parse(t)-Date.parse(d))/86400000;
- if(lead<=0)continue;
- windows.push(shortDay(d)+' order · sales through '+shortDay(through));
- for(let p of quickProducts()){
- if(parentOf(p.code))continue;
- let r=smartPlan(p,d,lead,through);if(!r.f)continue;
- for(let i=lead;i<r.days.length;i++){
- let day=r.days[i],a=get(day,p.code);if(!Number.isFinite(a))continue;
- let pred=r.f[i],miss=Math.abs(a-pred),line=lines.get(p.code)||{p,a:0,f:0,e:0};
- line.a+=a;line.f+=pred;line.e+=miss;lines.set(p.code,line);
- days.add(day);n++;total+=a;error+=miss;base+=Math.abs(a-r.avg*rate(day)/100)
+ for(let start of [...weeks].sort().reverse()){
+  if(shift(start,6)>=today)continue;
+  let first=cycleRows(start),last=cycleRows(shift(start,4));
+  if(!first.rows.length&&!last.rows.length)continue;
+  let box=el('div',undefined,v);box.className='moneyBox';
+  el('strong',shortDay(start)+' – '+shortDay(shift(start,6))+' · '+start.slice(0,4),box);
+  let info=x=>shortDay(x.d)+' order · sales through '+shortDay(x.through);
+  showDemand(box,'Thu–Sun',first.rows,info(first));
+  showDemand(box,'Mon–Wed',last.rows,info(last));
+  showDemand(box,'Full week',combinedWeek(first.rows,last.rows),info(first)+' / '+info(last));
+  if(++scored===12)break
  }
- }
- }
- if(!n)continue;scored++;
- let box=el('div',undefined,v);box.className='moneyBox';
- el('strong',shortDay(start)+' – '+shortDay(shift(start,6))+' · '+start.slice(0,4),box);
- el('small',days.size+'/7 days · '+n+' item-days · '+total+' units',box);
- let fmt=x=>total?(100*x/total).toFixed(1)+'%':x.toFixed(1)+' units';
- el('p','Forecast error '+fmt(error)+' · Simple average error '+fmt(base),box);
- let detail=el('details',undefined,box);el('summary','Biggest misses',detail);
- for(let w of windows)el('small',w,detail);
- for(let r of [...lines.values()].sort((a,b)=>b.e-a.e))if(r.e>0)el('small',r.p.name+' · '+r.f.toFixed(1)+' forecast / '+r.a+' sold · '+r.e.toFixed(1)+' total absolute error',detail);
- }
- if(!scored)el('p','No eligible weeks yet. Import overlapping weeks of SBT history so each product has at least seven earlier sales days available at order time.',v);
- else el('small','Lower is better. Error sums absolute daily misses across matched products and divides by actual units sold. The baseline uses each product’s daily average with the same holiday adjustments.',v)
+ if(!scored)el('p','Import more SBT history to compare completed weeks. Each product needs a full cycle and at least seven earlier sales days available at order time.',v)
 }
 function render(){document.body.classList.remove("qopen");document.getElementById("qpad")?.remove();if(detailPanel){detailPanel.remove();detailPanel=null;document.body.classList.remove("detail-open")}document.body.dataset.theme=localStorage.getItem("missionTheme")||"mission";document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.getAttribute("onclick")===`tab('${mode}')`));if(!['count','write'].includes(mode))document.querySelector('nav>button:last-of-type').classList.add('active');updateTotals();let v=$('view');v.replaceChildren();let results=$('delivery-search-results');results.replaceChildren();results.hidden=true;suggestions();$('controls').hidden=['office','officeOrders','officeInventory','officeAnalytics','backup','settings','count','current','combined','zero'].includes(mode);if(['weekly','replay','import'].includes(mode)){$('controls').hidden=true;if(mode==='import')return importView(v);analyticsBack(v);if(mode==='replay')return replay(v);el('button','Sales by item',v).onclick=()=>tab('history');if(!weeklyPrices(v,db.sales,'Weekly sales'))el('p','Import a sales report to see weekly totals.',v);return}
 if(['history','movers'].includes(mode))analyticsBack(v);
